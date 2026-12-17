@@ -32,22 +32,23 @@ type State struct {
 	Mode    Mode
 	Message string // status line message, until the next key
 
-	edit          lineEdit      // the text in insert mode
-	editNew       bool          // the item in insert mode was just created
-	editAnchor    outline.Path  // where the cursor was before the new item
-	editAnchorTxt string        // the text of that item
-	editAbove     bool          // the new item is above the anchor (O)
-	commit        *commitInfo   // what this Update saved from insert mode
-	history       history       // undo and redo
-	session       snapshot      // the state at the start of the insert session
-	sessionWrote  bool          // the insert session saved something
-	help          bool          // the help window is open
-	helpTop       int           // first visible row of the help
-	hscroll       int           // first visible column of the row in insert mode
-	pendingCut    bool          // the first d of dd was pressed
-	register      *outline.Item // the item cut last
-	top           int           // first visible row
-	width, height int
+	edit            lineEdit      // the text in insert mode
+	editNew         bool          // the item in insert mode was just created
+	editAnchor      outline.Path  // where the cursor was before the new item
+	editAnchorTxt   string        // the text of that item
+	editAnchorBlank bool          // that item is a blank line
+	editAbove       bool          // the new item is above the anchor (O)
+	commit          *commitInfo   // what this Update saved from insert mode
+	history         history       // undo and redo
+	session         snapshot      // the state at the start of the insert session
+	sessionWrote    bool          // the insert session saved something
+	help            bool          // the help window is open
+	helpTop         int           // first visible row of the help
+	hscroll         int           // first visible column of the row in insert mode
+	pendingCut      bool          // the first d of dd was pressed
+	register        *outline.Item // the item cut last
+	top             int           // first visible row
+	width, height   int
 }
 
 // New returns the initial state for o on a screen of width × height.

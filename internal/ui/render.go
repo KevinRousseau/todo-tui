@@ -30,6 +30,8 @@ func Render(s State) ([][]term.Span, term.Cursor) {
 			row, col := s.renderEditLine(lines[i].Level, lines[i].Item.Done)
 			cursor = term.Cursor{Visible: true, Row: r, Col: col}
 			rows = append(rows, row)
+		case lines[i].Item.Blank:
+			rows = append(rows, s.renderBlank(i == cur))
 		default:
 			rows = append(rows, s.renderLine(lines[i].Level, lines[i].Item.Done, lines[i].Item.Text, i == cur))
 		}
@@ -80,6 +82,15 @@ func (s State) renderLine(level int, done bool, text string, isCursor bool) []te
 		spans = append(spans, term.Span{Text: strings.Repeat(" ", pad), Style: base})
 	}
 	return nonEmpty(spans)
+}
+
+// renderBlank shows a blank line: empty, or a full-width bar under the
+// cursor.
+func (s State) renderBlank(isCursor bool) []term.Span {
+	if !isCursor {
+		return nil
+	}
+	return []term.Span{{Text: strings.Repeat(" ", s.width), Style: term.Inverse}}
 }
 
 func (s State) statusLine() []term.Span {

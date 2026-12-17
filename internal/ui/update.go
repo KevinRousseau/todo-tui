@@ -81,7 +81,7 @@ func moveDown(s *State) []Effect { return s.structural(s.Outline.MoveDown) }
 func moveUp(s *State) []Effect   { return s.structural(s.Outline.MoveUp) }
 
 func toggle(s *State) []Effect {
-	if s.Cursor == nil {
+	if it := s.Outline.At(s.Cursor); it == nil || it.Blank {
 		return nil
 	}
 	s.Outline.Toggle(s.Cursor)
@@ -95,6 +95,17 @@ func startCut(s *State) []Effect {
 
 func cut(s *State) []Effect {
 	s.register, s.Cursor = s.Outline.Cut(s.Cursor)
+	return written()
+}
+
+// blankBelow inserts a blank line where o would insert a new item.
+func blankBelow(s *State) []Effect {
+	s.Cursor = s.Outline.InsertBelow(s.Cursor, &outline.Item{Blank: true})
+	return written()
+}
+
+func blankAbove(s *State) []Effect {
+	s.Cursor = s.Outline.InsertAbove(s.Cursor, &outline.Item{Blank: true})
 	return written()
 }
 
@@ -161,7 +172,7 @@ func editing(op func(*lineEdit)) func(*State) []Effect {
 
 func (s *State) startInsert(atEnd bool) []Effect {
 	it := s.Outline.At(s.Cursor)
-	if it == nil {
+	if it == nil || it.Blank {
 		return nil
 	}
 	s.Mode, s.edit, s.editNew, s.hscroll = Insert, newLineEdit(it.Text, atEnd), false, 0
@@ -172,9 +183,9 @@ func (s *State) startInsert(atEnd bool) []Effect {
 // mode.
 func (s *State) startNew(above bool) []Effect {
 	anchor := s.Cursor
-	s.editAnchorTxt = ""
+	s.editAnchorTxt, s.editAnchorBlank = "", false
 	if it := s.Outline.At(anchor); it != nil {
-		s.editAnchorTxt = it.Text
+		s.editAnchorTxt, s.editAnchorBlank = it.Text, it.Blank
 	}
 	if above {
 		s.Cursor = s.Outline.InsertAbove(anchor, &outline.Item{})
@@ -212,7 +223,7 @@ func commitInsert(s *State) []Effect {
 	}
 	s.commit = &commitInfo{
 		path: s.Cursor, oldText: it.Text, text: text, isNew: isNew,
-		anchor: s.editAnchor, anchorText: s.editAnchorTxt, above: s.editAbove,
+		anchor: s.editAnchor, anchorText: s.editAnchorTxt, anchorBlank: s.editAnchorBlank, above: s.editAbove,
 	}
 	it.Text = text
 	return written()

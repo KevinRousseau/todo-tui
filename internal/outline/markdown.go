@@ -7,7 +7,8 @@ const tabWidth = 4
 // Parse reads markdown leniently. Bullets (-, *, +) with or without a
 // checkbox become items; any other non-blank line becomes an open item with
 // the line as its text, so no text is ever lost. An item is a child of the
-// nearest previous item that is indented less.
+// nearest previous item that is indented less. A blank line becomes a Blank
+// item next to the item below it, or at the top level at the end.
 func Parse(src string) *Outline {
 	o := &Outline{}
 	type open struct {
@@ -15,9 +16,15 @@ func Parse(src string) *Outline {
 		item   *Item
 	}
 	var stack []open
-	for _, line := range strings.Split(src, "\n") {
+	blanks := 0
+	lines := strings.Split(src, "\n")
+	if lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1] // the final newline does not start a line
+	}
+	for _, line := range lines {
 		line = strings.TrimSuffix(line, "\r")
 		if strings.TrimSpace(line) == "" {
+			blanks++
 			continue
 		}
 		indent, rest := splitIndent(line)
@@ -25,15 +32,24 @@ func Parse(src string) *Outline {
 		for len(stack) > 0 && stack[len(stack)-1].indent >= indent {
 			stack = stack[:len(stack)-1]
 		}
-		if len(stack) == 0 {
-			o.Items = append(o.Items, item)
-		} else {
-			parent := stack[len(stack)-1].item
-			parent.Children = append(parent.Children, item)
+		list := &o.Items
+		if len(stack) > 0 {
+			list = &stack[len(stack)-1].item.Children
 		}
+		*list = appendBlanks(*list, blanks)
+		blanks = 0
+		*list = append(*list, item)
 		stack = append(stack, open{indent, item})
 	}
+	o.Items = appendBlanks(o.Items, blanks)
 	return o
+}
+
+func appendBlanks(list []*Item, n int) []*Item {
+	for range n {
+		list = append(list, &Item{Blank: true})
+	}
+	return list
 }
 
 // splitIndent returns the indentation in columns and the rest of the line.
@@ -82,12 +98,16 @@ func cutBullet(s string) (string, bool) {
 }
 
 // Format writes the list in canonical form: one line per item, two spaces per
-// level, "- [ ] " or "- [x] ", then the text.
+// level, "- [ ] " or "- [x] ", then the text. A Blank item is an empty line.
 func Format(o *Outline) string {
 	var b strings.Builder
 	var write func(items []*Item, level int)
 	write = func(items []*Item, level int) {
 		for _, it := range items {
+			if it.Blank {
+				b.WriteByte('\n')
+				continue
+			}
 			for range level {
 				b.WriteString("  ")
 			}

@@ -35,6 +35,8 @@ var normalMode = []binding{
 	{keys: []term.Key{term.Rune('G')}, label: "G", help: "last item", group: groupNav, action: cursorLast},
 	{keys: []term.Key{term.Rune('o')}, label: "o", help: "new item below", group: groupEdit, action: newBelow},
 	{keys: []term.Key{term.Rune('O')}, label: "O", help: "new item above", group: groupEdit, action: newAbove},
+	{keys: []term.Key{term.Rune('b')}, label: "b", help: "blank line below", group: groupEdit, action: blankBelow},
+	{keys: []term.Key{term.Rune('B')}, label: "B", help: "blank line above", group: groupEdit, action: blankAbove},
 	{keys: []term.Key{term.Rune('i')}, label: "i", help: "edit text from the start", group: groupEdit, action: insertAtStart},
 	{keys: []term.Key{term.Rune('A')}, label: "A", help: "edit text from the end", group: groupEdit, action: insertAtEnd},
 	{keys: []term.Key{term.Rune(' ')}, label: "space", help: "toggle done (with children)", group: groupEdit, action: toggle},

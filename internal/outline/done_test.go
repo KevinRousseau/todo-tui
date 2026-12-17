@@ -106,3 +106,39 @@ func TestParseDoesNotRecompute(t *testing.T) {
 
 	checkFormat(t, Parse(in), in)
 }
+
+func TestBlankLinesDoNotCountForDone(t *testing.T) {
+	o := Parse("- [ ] a\n  - [ ] b\n\n  - [ ] c\n")
+
+	o.Toggle(Path{0, 0})
+	o.Toggle(Path{0, 2})
+
+	checkFormat(t, o, "- [x] a\n  - [x] b\n\n  - [x] c\n")
+	if o.At(Path{0, 1}).Done {
+		t.Error("blank line became done")
+	}
+}
+
+func TestParentWithOnlyBlankChildrenKeepsStatus(t *testing.T) {
+	o := Parse("- [x] a\n- [ ] b\n")
+	o.Items[0].Children = []*Item{{Blank: true}}
+	o.Items[1].Children = []*Item{{Blank: true}}
+
+	o.Toggle(Path{0})
+	o.Toggle(Path{1})
+
+	if o.Items[0].Done || !o.Items[1].Done {
+		t.Errorf("done = %v, %v; want false, true", o.Items[0].Done, o.Items[1].Done)
+	}
+}
+
+func TestToggleBlankLineDoesNothing(t *testing.T) {
+	o := Parse("- [ ] a\n\n- [ ] b\n")
+
+	o.Toggle(Path{1})
+
+	checkFormat(t, o, "- [ ] a\n\n- [ ] b\n")
+	if o.At(Path{1}).Done {
+		t.Error("blank line became done")
+	}
+}

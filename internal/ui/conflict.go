@@ -11,13 +11,14 @@ const movedMessage = "file changed externally — your text is at the bottom"
 // commitInfo describes the text an Update saved from insert mode, so that on a
 // conflict it can be applied to the fresh version.
 type commitInfo struct {
-	path       outline.Path // the item
-	oldText    string       // the text before
-	text       string       // the new text
-	isNew      bool         // the item did not exist on disk yet
-	anchor     outline.Path // for a new item: where the cursor was
-	anchorText string
-	above      bool // the new item went above the anchor
+	path        outline.Path // the item
+	oldText     string       // the text before
+	text        string       // the new text
+	isNew       bool         // the item did not exist on disk yet
+	anchor      outline.Path // for a new item: where the cursor was
+	anchorText  string
+	anchorBlank bool // the anchor is a blank line
+	above       bool // the new item went above the anchor
 }
 
 // ResolveConflict handles a failed write: fresh is the version on disk. A
@@ -50,12 +51,12 @@ func (s *State) reapply(c *commitInfo) outline.Path {
 	o := s.Outline
 	switch {
 	case !c.isNew:
-		if p := find(o, c.path, c.oldText); p != nil {
+		if p := find(o, c.path, c.oldText, false); p != nil {
 			o.At(p).Text = c.text
 			return p
 		}
 	case c.anchor != nil:
-		if p := find(o, c.anchor, c.anchorText); p != nil {
+		if p := find(o, c.anchor, c.anchorText, c.anchorBlank); p != nil {
 			if c.above {
 				return o.InsertAbove(p, &outline.Item{Text: c.text})
 			}
@@ -67,16 +68,26 @@ func (s *State) reapply(c *commitInfo) outline.Path {
 	return outline.Path{len(o.Items) - 1}
 }
 
-// find looks for the item with text: first at p, then anywhere else. It
-// returns nil if there is none.
-func find(o *outline.Outline, p outline.Path, text string) outline.Path {
-	if it := o.At(p); it != nil && it.Text == text {
+// find looks for the item with text, or for a blank line if blank is set:
+// first at p, then anywhere else. Blank lines all look the same, so those
+// are only found at p. It returns nil if there is none.
+func find(o *outline.Outline, p outline.Path, text string, blank bool) outline.Path {
+	if matches(o.At(p), text, blank) {
 		return p
 	}
+	if blank {
+		return nil
+	}
 	for _, l := range o.Lines() {
-		if l.Item.Text == text {
+		if matches(l.Item, text, false) {
 			return l.Path
 		}
 	}
 	return nil
+}
+
+// matches reports whether it is a blank line (blank) or an item with text
+// (not blank).
+func matches(it *outline.Item, text string, blank bool) bool {
+	return it != nil && it.Blank == blank && (blank || it.Text == text)
 }

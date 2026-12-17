@@ -5,8 +5,8 @@
 │ Edit                                 │|
 │   o       new item below             │|
 │   O       new item above             │|
+│   b       blank line below           │|
+│   B       blank line above           │|
 │   i       edit text from the start   │|
-│   A       edit text from the end     │|
-│   space   toggle done (with childre… │|
 └─ j/k scroll ─────────────────────────┘|
 HELP — any key closes                   |

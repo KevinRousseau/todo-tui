@@ -71,6 +71,9 @@ func TestIndent(t *testing.T) {
 		{"becomes last child of previous sibling", "- [ ] a\n  - [ ] x\n- [ ] b\n", Path{1}, "- [ ] a\n  - [ ] x\n  - [ ] b\n", Path{0, 1}, true},
 		{"first item cannot indent", "- [ ] a\n- [ ] b\n", Path{0}, "- [ ] a\n- [ ] b\n", Path{0}, false},
 		{"first child cannot indent", "- [ ] a\n  - [ ] b\n", Path{0, 0}, "- [ ] a\n  - [ ] b\n", Path{0, 0}, false},
+		{"blank lines above move along", "- [ ] a\n\n\n- [ ] b\n", Path{3}, "- [ ] a\n\n\n  - [ ] b\n", Path{0, 2}, true},
+		{"only blank lines above cannot indent", "\n- [ ] b\n", Path{1}, "\n- [ ] b\n", Path{1}, false},
+		{"blank line cannot indent", "- [ ] a\n\n- [ ] b\n", Path{1}, "- [ ] a\n\n- [ ] b\n", Path{1}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

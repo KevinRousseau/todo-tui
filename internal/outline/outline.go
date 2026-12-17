@@ -7,6 +7,10 @@ type Item struct {
 	Text     string
 	Done     bool
 	Children []*Item
+
+	// Blank marks an empty line that only adds space between items. It has
+	// no text, is never done and has no children.
+	Blank bool
 }
 
 // Outline is the whole list.
@@ -68,7 +72,7 @@ func (o *Outline) Clone() *Outline {
 
 // Clone returns a deep copy of the item and its children.
 func (it *Item) Clone() *Item {
-	c := &Item{Text: it.Text, Done: it.Done}
+	c := &Item{Text: it.Text, Done: it.Done, Blank: it.Blank}
 	for _, ch := range it.Children {
 		c.Children = append(c.Children, ch.Clone())
 	}

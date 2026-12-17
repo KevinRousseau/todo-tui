@@ -77,6 +77,7 @@ Press `?` in the app to see all keys.
 | `g` / `G` | first / last item |
 | `o` | new item below (as the first child if the item has children) |
 | `O` | new item above |
+| `b` / `B` | blank line below / above, for some space between items |
 | `i` / `A` | edit the text from the start / from the end |
 | `space` | toggle done, together with all children |
 | `dd` | cut the item and its children |
@@ -113,6 +114,7 @@ Profiles → Keyboard → Use Option as Meta key*). `Ctrl-W` works everywhere.
   Checking off the last open child checks off the parent; reopening a child,
   or adding a new one, reopens it.
 - Done items stay where they are, dimmed and struck through.
+- Blank lines are never done and do not count for their parent.
 
 ## The file
 
@@ -129,8 +131,9 @@ Profiles → Keyboard → Use Option as Meta key*). `Ctrl-W` works everywhere.
 One item per line, two spaces of indentation per level. Reading is lenient:
 `*` and `+` bullets, `[X]`, tabs and other indentation widths all work, and
 any other non-empty line (a heading, a loose note) becomes an open item, so no
-text is ever lost. Blank lines are skipped. On the first change, the file is
-written back in the canonical form shown above.
+text is ever lost. A blank line stays a blank line: it shows up as an empty
+row that you can move, cut and paste like an item. On the first change, the
+file is written back in the canonical form shown above.
 
 ### Saving and syncing
 

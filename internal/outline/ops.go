@@ -36,18 +36,28 @@ func (o *Outline) InsertAbove(p Path, it *Item) Path {
 }
 
 // Indent makes the item at p (with its children) the last child of its
-// previous sibling. Without a previous sibling nothing happens.
+// previous sibling that is not a blank line. Blank lines directly above the
+// item move along, so the screen keeps its order. Without such a sibling, or
+// for a blank line itself, nothing happens.
 func (o *Outline) Indent(p Path) (Path, bool) {
-	i := p.index()
-	if o.At(p) == nil || i == 0 {
+	if it := o.At(p); it == nil || it.Blank {
 		return p, false
 	}
 	list := o.list(p.parent())
-	it, prev := (*list)[i], (*list)[i-1]
-	*list = slices.Delete(*list, i, i+1)
-	prev.Children = append(prev.Children, it)
-	o.recompute(p.sibling(i - 1))
-	return p.sibling(i - 1).child(len(prev.Children) - 1), true
+	i := p.index()
+	j := i - 1
+	for j >= 0 && (*list)[j].Blank {
+		j--
+	}
+	if j < 0 {
+		return p, false
+	}
+	prev := (*list)[j]
+	moved := slices.Clone((*list)[j+1 : i+1])
+	*list = slices.Delete(*list, j+1, i+1)
+	prev.Children = append(prev.Children, moved...)
+	o.recompute(p.sibling(j))
+	return p.sibling(j).child(len(prev.Children) - 1), true
 }
 
 // Outdent makes the item at p (with its children) the next sibling of its

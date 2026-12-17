@@ -20,6 +20,7 @@ func TestFormatOfParseReturnsCanonicalInputUnchanged(t *testing.T) {
 			"    - [ ] task a\n" +
 			"  - [ ] phase 2\n",
 		"text that looks like markup": "- [ ] [x] not a checkbox\n- [ ]   with spaces\n",
+		"blank lines":                 "\n- [ ] a\n\n\n- [ ] b\n  - [ ] c\n\n  - [ ] d\n\n",
 	}
 	for name, in := range inputs {
 		t.Run(name, func(t *testing.T) {
@@ -42,7 +43,7 @@ func TestParseReadsLenientInputWithoutLosingText(t *testing.T) {
 		{"four space indent", "- a\n    - b\n        - c\n", "- [ ] a\n  - [ ] b\n    - [ ] c\n"},
 		{"deep jump nests one level", "- a\n      - b\n  - c\n", "- [ ] a\n  - [ ] b\n  - [ ] c\n"},
 		{"indented first line", "  - a\n- b\n", "- [ ] a\n- [ ] b\n"},
-		{"blank lines", "- a\n\n   \n- b\n", "- [ ] a\n- [ ] b\n"},
+		{"blank lines are kept", "- a\n\n   \n- b\n", "- [ ] a\n\n\n- [ ] b\n"},
 		{"empty checkbox without trailing space", "- [ ]\n", "- [ ] \n"},
 		{"windows line endings", "- a\r\n- b\r\n", "- [ ] a\n- [ ] b\n"},
 		{"dash without space is text", "-foo\n", "- [ ] -foo\n"},
@@ -69,6 +70,23 @@ func TestParseBuildsTree(t *testing.T) {
 	}
 	if b := a.Children[0]; b.Text != "b" || !b.Done {
 		t.Errorf("b = %+v, want done item b", b)
+	}
+}
+
+func TestParsePutsBlankLineNextToItemBelow(t *testing.T) {
+	o := Parse("- [ ] a\n  - [ ] b\n\n  - [ ] c\n\n- [ ] d\n\n")
+
+	a := o.Items[0]
+	if len(a.Children) != 3 || !a.Children[1].Blank {
+		t.Errorf("children of a = %d, want b, blank, c", len(a.Children))
+	}
+	if len(o.Items) != 4 || !o.Items[1].Blank || !o.Items[3].Blank {
+		t.Errorf("top level = %d items, want a, blank, d, blank", len(o.Items))
+	}
+	for _, l := range o.Lines() {
+		if l.Item.Blank && (l.Item.Text != "" || l.Item.Done || len(l.Item.Children) > 0) {
+			t.Errorf("blank line at %v = %+v, want no text, open, no children", l.Path, l.Item)
+		}
 	}
 }
 
