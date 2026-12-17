@@ -1,0 +1,45 @@
+package ui
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/KevinRousseau/todo-tui/internal/outline"
+	"github.com/KevinRousseau/todo-tui/internal/term"
+)
+
+func bigState() State {
+	var b strings.Builder
+	for i := range 1000 {
+		fmt.Fprintf(&b, "%s- [ ] item %d with some text\n", strings.Repeat("  ", i%3), i)
+	}
+	s := New(outline.Parse(b.String()), 120, 50)
+	for range 500 { // cursor halfway
+		s, _ = Update(s, term.Rune('j'))
+	}
+	return s
+}
+
+func BenchmarkRender1000(b *testing.B) {
+	s := bigState()
+	for b.Loop() {
+		Render(s)
+	}
+}
+
+func BenchmarkUpdate1000Navigate(b *testing.B) {
+	s := bigState()
+	for b.Loop() {
+		s, _ = Update(s, term.Rune('j'))
+		s, _ = Update(s, term.Rune('k'))
+	}
+}
+
+// Toggling also records an undo snapshot (a copy of the whole list).
+func BenchmarkUpdate1000Toggle(b *testing.B) {
+	s := bigState()
+	for b.Loop() {
+		s, _ = Update(s, term.Rune(' '))
+	}
+}

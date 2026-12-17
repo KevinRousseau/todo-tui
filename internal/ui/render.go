@@ -1,0 +1,122 @@
+package ui
+
+import (
+	"strings"
+	"unicode/utf8"
+
+	"github.com/KevinRousseau/todo-tui/internal/term"
+)
+
+const emptyHint = "empty — press o to add an item"
+
+// Render returns the screen as rows of styled spans, plus the position of the
+// terminal cursor. Each rune counts as one column.
+func Render(s State) ([][]term.Span, term.Cursor) {
+	if s.width <= 0 || s.height <= 0 {
+		return nil, term.Cursor{}
+	}
+	rows := make([][]term.Span, 0, s.height)
+	lines := s.Outline.Lines()
+	cur := s.row(lines)
+	var cursor term.Cursor
+	for r := range s.listRows() {
+		i := s.top + r
+		switch {
+		case len(lines) == 0 && r == 0:
+			rows = append(rows, []term.Span{{Text: fit(emptyHint, s.width), Style: term.Dim}})
+		case i >= len(lines):
+			rows = append(rows, nil)
+		case i == cur && s.Mode == Insert:
+			row, col := s.renderEditLine(lines[i].Level, lines[i].Item.Done)
+			cursor = term.Cursor{Visible: true, Row: r, Col: col}
+			rows = append(rows, row)
+		default:
+			rows = append(rows, s.renderLine(lines[i].Level, lines[i].Item.Done, lines[i].Item.Text, i == cur))
+		}
+	}
+	if s.help {
+		s.renderHelp(rows)
+	}
+	rows = append(rows, s.statusLine())
+	return rows, cursor
+}
+
+// renderEditLine shows the row in insert mode, shifted horizontally by
+// hscroll, and returns the column of the cursor.
+func (s State) renderEditLine(level int, done bool) ([]term.Span, int) {
+	full := []rune(strings.Repeat("  ", level) + checkbox(done) + s.edit.String())
+	start := min(s.hscroll, len(full))
+	visible := full[start:min(start+s.width, len(full))]
+	split := min(max(2*level-start, 0), len(visible))
+	var body term.Style
+	if done {
+		body = term.Dim | term.Strike
+	}
+	col := min(prefixWidth(level)+s.edit.pos-start, s.width-1)
+	return nonEmpty([]term.Span{{Text: string(visible[:split])}, {Text: string(visible[split:]), Style: body}}), col
+}
+
+func checkbox(done bool) string {
+	if done {
+		return "[x] "
+	}
+	return "[ ] "
+}
+
+func (s State) renderLine(level int, done bool, text string, isCursor bool) []term.Span {
+	indent := strings.Repeat("  ", level)
+	full := []rune(fit(indent+checkbox(done)+text, s.width))
+	n := min(utf8.RuneCountInString(indent), len(full))
+	var base term.Style
+	if isCursor {
+		base = term.Inverse
+	}
+	body := base
+	if done {
+		body |= term.Dim | term.Strike
+	}
+	spans := []term.Span{{Text: string(full[:n]), Style: base}, {Text: string(full[n:]), Style: body}}
+	if pad := s.width - len(full); isCursor && pad > 0 {
+		spans = append(spans, term.Span{Text: strings.Repeat(" ", pad), Style: base})
+	}
+	return nonEmpty(spans)
+}
+
+func (s State) statusLine() []term.Span {
+	left, right := "NORMAL", "? help"
+	switch {
+	case s.help:
+		left, right = "HELP — any key closes", ""
+	case s.Mode == Insert:
+		left = "INSERT"
+	}
+	if s.Message != "" {
+		left = s.Message
+	}
+	gap := s.width - utf8.RuneCountInString(left) - utf8.RuneCountInString(right)
+	if gap < 1 {
+		return []term.Span{{Text: fit(left, s.width)}}
+	}
+	return nonEmpty([]term.Span{{Text: left + strings.Repeat(" ", gap)}, {Text: right, Style: term.Dim}})
+}
+
+// fit truncates text to width columns, with … as the last character.
+func fit(text string, width int) string {
+	if utf8.RuneCountInString(text) <= width {
+		return text
+	}
+	if width <= 0 {
+		return ""
+	}
+	return string([]rune(text)[:width-1]) + "…"
+}
+
+func nonEmpty(spans []term.Span) []term.Span {
+	out := spans[:0]
+	for _, sp := range spans {
+		if sp.Text != "" {
+			out = append(out, sp)
+		}
+	}
+	return out
+}

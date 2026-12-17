@@ -1,0 +1,12 @@
+┌─ Keys ───────────────────────────────┐|
+│   g       first item                 │|
+│   G       last item                  │|
+│                                      │|
+│ Edit                                 │|
+│   o       new item below             │|
+│   O       new item above             │|
+│   i       edit text from the start   │|
+│   A       edit text from the end     │|
+│   space   toggle done (with childre… │|
+└─ j/k scroll ─────────────────────────┘|
+HELP — any key closes                   |

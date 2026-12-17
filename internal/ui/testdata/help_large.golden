@@ -1,0 +1,40 @@
+{inv:[ ] groce}┌─ Keys ────────────────────────────────┐{inv:          }|
+  [ ] mil│ Navigate                              │|
+  {dim,strike:[x] bre}│   j ↓     next line                   │|
+{dim,strike:[x] call }│   k ↑     previous line               │|
+[ ] proje│   g       first item                  │|
+         │   G       last item                   │|
+         │                                       │|
+         │ Edit                                  │|
+         │   o       new item below              │|
+         │   O       new item above              │|
+         │   i       edit text from the start    │|
+         │   A       edit text from the end      │|
+         │   space   toggle done (with children) │|
+         │   dd      cut (with children)         │|
+         │   p       paste below                 │|
+         │   P       paste above                 │|
+         │   u       undo                        │|
+         │   ^R      redo                        │|
+         │                                       │|
+         │ Structure                             │|
+         │   Tab >   indent                      │|
+         │   ⇧Tab <  outdent                     │|
+         │   J       move down                   │|
+         │   K       move up                     │|
+         │                                       │|
+         │ Insert mode                           │|
+         │   Esc     save, back to normal mode   │|
+         │   Enter   save and add an item below  │|
+         │   ←       cursor left                 │|
+         │   →       cursor right                │|
+         │   ^A      start of text               │|
+         │   ^E      end of text                 │|
+         │   ⌫       delete character            │|
+         │   ⌥⌫ ^W   delete word                 │|
+         │   ^C      save and quit               │|
+         │                                       │|
+         │ Other                                 │|
+         │   ?       this help                   │|
+         └─ j/k scroll ──────────────────────────┘|
+HELP — any key closes                                       |

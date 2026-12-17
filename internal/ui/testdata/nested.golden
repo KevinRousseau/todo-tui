@@ -1,0 +1,7 @@
+[ ] groceries|
+  [ ] milk|
+{inv:  }{dim,strike,inv:[x] bread}{inv:                   }|
+{dim,strike:[x] call mom}|
+[ ] project|
+|
+NORMAL                  {dim:? help}|
