@@ -52,6 +52,7 @@ make install PREFIX=/usr/local
 ```
 todo               open the list
 todo add <text>    add an item at the bottom
+todo path          print where the list is stored
 todo help          show help
 ```
 
@@ -59,6 +60,14 @@ The list is stored in `~/todo.md`. Set `TODO_FILE` to use another file:
 
 ```sh
 export TODO_FILE=~/Documents/todo.md
+```
+
+`todo path` prints the absolute path of the file in use, which is handy to
+copy it or open it elsewhere:
+
+```sh
+todo path | pbcopy
+open -R "$(todo path)"    # show it in Finder
 ```
 
 `todo add` is quick to call from scripts, aliases or other tools. It appends

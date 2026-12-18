@@ -77,6 +77,40 @@ func TestTodoPathDefaultsToHome(t *testing.T) {
 	}
 }
 
+func TestPathPrintsTheFileEvenBeforeItExists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "todo.md")
+	t.Setenv("TODO_FILE", path)
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"path"}, &stdout, &stderr)
+
+	if code != 0 || stdout.String() != path+"\n" || stderr.Len() != 0 {
+		t.Errorf("run(path) = %d, stdout %q, stderr %q; want 0 and %q", code, stdout.String(), stderr.String(), path+"\n")
+	}
+}
+
+func TestPathMakesARelativeTodoFileAbsolute(t *testing.T) {
+	t.Chdir(t.TempDir())
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TODO_FILE", "lists/todo.md")
+	var stdout, stderr bytes.Buffer
+
+	run([]string{"path"}, &stdout, &stderr)
+
+	if want := filepath.Join(wd, "lists", "todo.md") + "\n"; stdout.String() != want {
+		t.Errorf("run(path) stdout = %q, want %q", stdout.String(), want)
+	}
+}
+
+func TestUsageMentionsPath(t *testing.T) {
+	if !strings.Contains(usage, "todo path") {
+		t.Errorf("usage does not mention todo path:\n%s", usage)
+	}
+}
+
 func TestTUIWithoutTerminalExitsOne(t *testing.T) {
 	if term.IsTerminal(os.Stdin) && term.IsTerminal(os.Stdout) {
 		t.Skip("test runs in a terminal")
