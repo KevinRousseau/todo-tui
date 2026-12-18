@@ -30,14 +30,18 @@ func (s *State) updateHelp(k term.Key) {
 	s.helpTop = min(max(s.helpTop, 0), max(len(content)-innerH, 0))
 }
 
-// helpLines builds the contents of the help window from the keymaps.
-func helpLines() []string {
+// helpLines builds the contents of the help window: the file, if known, and
+// the keymaps.
+func helpLines(file string) []string {
 	all := slices.Concat(normalMode, insertMode)
 	labelW := 0
 	for _, b := range all {
 		labelW = max(labelW, utf8.RuneCountInString(b.label))
 	}
 	var lines []string
+	if file != "" {
+		lines = append(lines, "File", "  "+file, "")
+	}
 	for i, g := range helpGroups {
 		if i > 0 {
 			lines = append(lines, "")
@@ -56,7 +60,9 @@ func helpLines() []string {
 // helpViewport returns the contents and the number of rows that fit inside
 // the frame.
 func (s State) helpViewport() (content []string, innerH int) {
-	content = helpLines()
+	// The path is shortened to the widest the window can get (screen minus
+	// frame, padding and indent), in the middle so the file name stays.
+	content = helpLines(fitMiddle(s.File, s.width-6))
 	return content, max(min(len(content), s.listRows()-2), 0)
 }
 

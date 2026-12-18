@@ -6,6 +6,8 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -64,7 +66,9 @@ func runTUI(path string, stderr io.Writer) int {
 		return 1
 	}
 	defer watcher.Close()
-	a := &app{t: t, store: st, watcher: watcher, state: ui.New(o, w, h)}
+	state := ui.New(o, w, h)
+	state.File = displayPath(path)
+	a := &app{t: t, store: st, watcher: watcher, state: state}
 	return a.loop()
 }
 
@@ -194,4 +198,16 @@ func (a *app) reloadIfChanged() {
 func (a *app) draw() {
 	rows, cursor := ui.Render(a.state)
 	a.t.Write(term.Frame(rows, cursor, a.state.Width()))
+}
+
+// displayPath returns path with the home directory shortened to ~.
+func displayPath(path string) string {
+	home, err := os.UserHomeDir()
+	if err != nil || home == "" {
+		return path
+	}
+	if rest, ok := strings.CutPrefix(path, home+string(filepath.Separator)); ok {
+		return "~" + string(filepath.Separator) + rest
+	}
+	return path
 }

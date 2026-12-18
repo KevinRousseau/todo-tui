@@ -2,6 +2,7 @@ package ui
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/KevinRousseau/todo-tui/internal/term"
@@ -22,15 +23,19 @@ func TestHelpWindow(t *testing.T) {
 	tests := []struct {
 		name          string
 		width, height int
+		file          string
 		keys          []term.Key
 	}{
-		{"help_large", 60, 40, typed("?")},
-		{"help_small", 40, 12, typed("?")},
-		{"help_small_scrolled", 40, 12, typed("?jjj")},
+		{"help_large", 60, 40, "~/todo.md", typed("?")},
+		{"help_small", 40, 12, "~/todo.md", typed("?")},
+		{"help_small_scrolled", 40, 12, "~/todo.md", typed("?jjj")},
+		{"help_long_path", 40, 12, "~/Library/Mobile Documents/com~apple~CloudDocs/lists/todo.md", typed("?")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s, _ := press(newState(sample, tt.width, tt.height), tt.keys...)
+			s := newState(sample, tt.width, tt.height)
+			s.File = tt.file
+			s, _ = press(s, tt.keys...)
 
 			rows, cur := Render(s)
 
@@ -42,6 +47,36 @@ func TestHelpWindow(t *testing.T) {
 			}
 			checkGolden(t, tt.name, rows)
 		})
+	}
+}
+
+func TestHelpWithoutFileHasNoFileSection(t *testing.T) {
+	s, _ := press(newState(sample, 60, 40), typed("?")...)
+
+	rows, _ := Render(s)
+
+	if got := dump(rows); strings.Contains(got, "File") {
+		t.Errorf("help shows a File section without a file:\n%s", got)
+	}
+}
+
+func TestFitMiddle(t *testing.T) {
+	tests := []struct {
+		text  string
+		width int
+		want  string
+	}{
+		{"~/todo.md", 9, "~/todo.md"},
+		{"~/todo.md", 20, "~/todo.md"},
+		{"~/lists/todo.md", 10, "~/li…do.md"},
+		{"~/lists/todo.md", 1, "…"},
+		{"~/lists/todo.md", 0, ""},
+		{"~/één/todo.md", 8, "~/é…o.md"},
+	}
+	for _, tt := range tests {
+		if got := fitMiddle(tt.text, tt.width); got != tt.want {
+			t.Errorf("fitMiddle(%q, %d) = %q, want %q", tt.text, tt.width, got, tt.want)
+		}
 	}
 }
 

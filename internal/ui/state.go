@@ -31,6 +31,7 @@ type State struct {
 	Cursor  outline.Path // nil in an empty list
 	Mode    Mode
 	Message string // status line message, until the next key
+	File    string // the file of the list as shown to the user, empty if unknown
 
 	edit            lineEdit      // the text in insert mode
 	editNew         bool          // the item in insert mode was just created

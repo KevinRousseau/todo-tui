@@ -76,7 +76,7 @@ the TUI is open.
 
 ## Keys
 
-Press `?` in the app to see all keys.
+Press `?` in the app to see all keys and the file in use.
 
 ### Normal mode
 

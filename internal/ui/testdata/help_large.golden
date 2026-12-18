@@ -1,8 +1,11 @@
 {inv:[ ] groce}┌─ Keys ────────────────────────────────┐{inv:          }|
-  [ ] mil│ Navigate                              │|
-  {dim,strike:[x] bre}│   j ↓     next line                   │|
-{dim,strike:[x] call }│   k ↑     previous line               │|
-[ ] proje│   g       first item                  │|
+  [ ] mil│ File                                  │|
+  {dim,strike:[x] bre}│   ~/todo.md                           │|
+{dim,strike:[x] call }│                                       │|
+[ ] proje│ Navigate                              │|
+         │   j ↓     next line                   │|
+         │   k ↑     previous line               │|
+         │   g       first item                  │|
          │   G       last item                   │|
          │                                       │|
          │ Edit                                  │|
@@ -33,8 +36,5 @@
          │   ^A      start of text               │|
          │   ^E      end of text                 │|
          │   ⌫       delete character            │|
-         │   ⌥⌫ ^W   delete word                 │|
-         │   ^C      save and quit               │|
-         │                                       │|
          └─ j/k scroll ──────────────────────────┘|
 HELP — any key closes                                       |

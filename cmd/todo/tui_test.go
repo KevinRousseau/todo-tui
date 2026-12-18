@@ -113,3 +113,18 @@ func TestTypedTextIsNeverLostOnConflict(t *testing.T) {
 		t.Errorf("file = %q, want external change plus typed text at the bottom", got)
 	}
 }
+
+func TestDisplayPathShortensTheHomeDirectory(t *testing.T) {
+	t.Setenv("HOME", "/Users/someone")
+	tests := []struct{ path, want string }{
+		{"/Users/someone/todo.md", "~/todo.md"},
+		{"/Users/someone/Documents/todo.md", "~/Documents/todo.md"},
+		{"/Users/someoneelse/todo.md", "/Users/someoneelse/todo.md"},
+		{"/tmp/todo.md", "/tmp/todo.md"},
+	}
+	for _, tt := range tests {
+		if got := displayPath(tt.path); got != tt.want {
+			t.Errorf("displayPath(%q) = %q, want %q", tt.path, got, tt.want)
+		}
+	}
+}

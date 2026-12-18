@@ -122,6 +122,21 @@ func fit(text string, width int) string {
 	return string([]rune(text)[:width-1]) + "…"
 }
 
+// fitMiddle truncates text to width columns by replacing its middle with …,
+// so the start and the end (the file name of a path) stay visible.
+func fitMiddle(text string, width int) string {
+	r := []rune(text)
+	if len(r) <= width {
+		return text
+	}
+	if width <= 0 {
+		return ""
+	}
+	head := (width - 1) / 2
+	tail := width - 1 - head
+	return string(r[:head]) + "…" + string(r[len(r)-tail:])
+}
+
 func nonEmpty(spans []term.Span) []term.Span {
 	out := spans[:0]
 	for _, sp := range spans {

@@ -1,12 +1,12 @@
 ┌─ Keys ───────────────────────────────┐|
+│ Navigate                             │|
+│   j ↓     next line                  │|
+│   k ↑     previous line              │|
 │   g       first item                 │|
 │   G       last item                  │|
 │                                      │|
 │ Edit                                 │|
 │   o       new item below             │|
 │   O       new item above             │|
-│   b       blank line below           │|
-│   B       blank line above           │|
-│   i       edit text from the start   │|
 └─ j/k scroll ─────────────────────────┘|
 HELP — any key closes                   |
