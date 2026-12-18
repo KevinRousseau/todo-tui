@@ -160,6 +160,11 @@ func cursorFirst(s *State) []Effect { return s.moveTo(func(_, _ int) int { retur
 func cursorLast(s *State) []Effect  { return s.moveTo(func(_, n int) int { return n - 1 }) }
 func quit(*State) []Effect          { return []Effect{Quit} }
 
+func toggleFile(s *State) []Effect {
+	s.showFile = !s.showFile
+	return nil
+}
+
 func (s *State) updateInsert(k term.Key) []Effect {
 	if b, ok := insertIndex[k]; ok {
 		eff := b.action(s)

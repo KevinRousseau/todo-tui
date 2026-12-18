@@ -96,6 +96,7 @@ Press `?` in the app to see all keys and the file in use.
 | `Shift-Tab` `<` | outdent: the item moves out to just below its parent; items below it stay where they are |
 | `J` / `K` | move the item down / up among its siblings |
 | `?` | help |
+| `Ctrl-G` | show or hide the file in the status line |
 | `q` `Ctrl-C` | quit |
 
 ### Insert mode

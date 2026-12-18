@@ -104,6 +104,16 @@ func (s State) statusLine() []term.Span {
 	if s.Message != "" {
 		left = s.Message
 	}
+	if s.showFile && s.File != "" && !s.help {
+		// The file comes before the help hint; when they do not both fit, the
+		// hint goes first, then the file is shortened in the middle.
+		room := s.width - utf8.RuneCountInString(left) - 1
+		if both := s.File + "  " + right; utf8.RuneCountInString(both) <= room {
+			right = both
+		} else {
+			right = fitMiddle(s.File, room)
+		}
+	}
 	gap := s.width - utf8.RuneCountInString(left) - utf8.RuneCountInString(right)
 	if gap < 1 {
 		return []term.Span{{Text: fit(left, s.width)}}

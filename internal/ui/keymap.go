@@ -50,6 +50,7 @@ var normalMode = []binding{
 	{keys: []term.Key{term.Rune('J')}, label: "J", help: "move down", group: groupTree, action: moveDown},
 	{keys: []term.Key{term.Rune('K')}, label: "K", help: "move up", group: groupTree, action: moveUp},
 	{keys: []term.Key{term.Rune('?')}, label: "?", help: "this help", group: groupOther, action: openHelp},
+	{keys: []term.Key{term.Ctrl('g')}, label: "^G", help: "show or hide the file", group: groupOther, action: toggleFile},
 	{keys: []term.Key{term.Rune('q'), term.Ctrl('c')}, label: "q ^C", help: "quit", group: groupOther, action: quit},
 }
 

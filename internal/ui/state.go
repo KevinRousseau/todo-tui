@@ -44,6 +44,7 @@ type State struct {
 	session         snapshot      // the state at the start of the insert session
 	sessionWrote    bool          // the insert session saved something
 	help            bool          // the help window is open
+	showFile        bool          // the status line shows File
 	helpTop         int           // first visible row of the help
 	hscroll         int           // first visible column of the row in insert mode
 	pendingCut      bool          // the first d of dd was pressed
