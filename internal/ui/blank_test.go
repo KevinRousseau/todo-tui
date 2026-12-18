@@ -24,6 +24,11 @@ func TestBlankLineKeys(t *testing.T) {
 		{"dd removes a blank line", "- [ ] a\n\n- [ ] b\n", "jdd", "- [ ] a\n- [ ] b\n", outline.Path{1}},
 		{"J moves a blank line", "- [ ] a\n\n- [ ] b\n", "jJ", "- [ ] a\n- [ ] b\n\n", outline.Path{2}},
 		{"undo removes it again", "- [ ] a\n", "bu", "- [ ] a\n", outline.Path{0}},
+		{"b after a group belongs to the item below", "- [ ] a\n  - [ ] b\n", "jb", "- [ ] a\n  - [ ] b\n\n", outline.Path{1}},
+		{"o below a blank line after a group starts at the top level", "- [ ] a\n  - [ ] b\n", "jbon\x1b", "- [ ] a\n  - [ ] b\n\n- [ ] n\n", outline.Path{2}},
+		{"o below a blank line inside a group stays in it", "- [ ] a\n  - [ ] b\n  - [ ] c\n", "jbon\x1b", "- [ ] a\n  - [ ] b\n\n  - [ ] n\n  - [ ] c\n", outline.Path{0, 2}},
+		{"o below a blank line before a deeper group's end", "- [ ] a\n  - [ ] b\n    - [ ] c\n  - [ ] d\n", "jjbon\x1b", "- [ ] a\n  - [ ] b\n    - [ ] c\n\n  - [ ] n\n  - [ ] d\n", outline.Path{0, 2}},
+		{"dd on the last child leaves the blank line at the top level", "- [ ] a\n  - [ ] b\n\n  - [ ] c\n", "jjjddon\x1b", "- [ ] a\n  - [ ] b\n\n- [ ] n\n", outline.Path{2}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -104,4 +109,12 @@ func TestResolveConflictNewItemBelowBlankAnchor(t *testing.T) {
 	s, _ = s.ResolveConflict(outline.Parse("- [ ] a\n\n- [ ] b\n- [ ] external\n"))
 
 	checkOutline(t, s, "- [ ] a\n\n- [ ] new\n- [ ] b\n- [ ] external\n")
+}
+
+func TestResolveConflictNewItemBelowBlankLineAfterGroup(t *testing.T) {
+	s, _ := press(newState("- [ ] a\n  - [ ] b\n", 40, 10), append(typed("jbonew"), esc)...)
+
+	s, _ = s.ResolveConflict(outline.Parse("- [ ] a\n  - [ ] b\n\n- [ ] external\n"))
+
+	checkOutline(t, s, "- [ ] a\n  - [ ] b\n\n- [ ] new\n- [ ] external\n")
 }

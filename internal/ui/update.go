@@ -28,8 +28,27 @@ func Update(s State, k term.Key) (State, []Effect) {
 			eff = s.runNormal(b)
 		}
 	}
+	if s.Mode == Normal {
+		s.tidyBlanks()
+	}
 	s.scroll()
 	return s, eff
+}
+
+// tidyBlanks gives blank lines the place they get when the file is read back
+// (see outline.TidyBlanks), so an item added below a blank line gets the level
+// of the item below it, or the top level. The cursor stays on its row.
+func (s *State) tidyBlanks() {
+	cur := s.Outline.At(s.Cursor)
+	if !s.Outline.TidyBlanks() || cur == nil {
+		return
+	}
+	for _, l := range s.Outline.Lines() {
+		if l.Item == cur {
+			s.Cursor = l.Path
+			return
+		}
+	}
 }
 
 // runNormal runs a normal mode action and records undo history: an action

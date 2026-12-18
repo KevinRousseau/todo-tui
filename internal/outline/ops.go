@@ -114,3 +114,44 @@ func (o *Outline) Cut(p Path) (*Item, Path) {
 	}
 	return it, lines[min(row, len(lines)-1)].Path
 }
+
+// TidyBlanks puts blank lines where Parse would put them: a blank line belongs
+// to the item below it, so blank lines at the end of a group move up to the
+// level of the item that follows the group, or to the top level. The order on
+// screen stays the same. It reports whether anything moved.
+func (o *Outline) TidyBlanks() bool {
+	var moved bool
+	o.Items, moved = tidy(o.Items)
+	return moved
+}
+
+// tidy moves the blank lines at the end of the children of each item in
+// items to just after that item, deepest level first, and returns items.
+func tidy(items []*Item) ([]*Item, bool) {
+	moved := false
+	for i := 0; i < len(items); i++ {
+		it := items[i]
+		if len(it.Children) == 0 {
+			continue
+		}
+		var m bool
+		it.Children, m = tidy(it.Children)
+		moved = moved || m
+		n := len(it.Children)
+		for n > 0 && it.Children[n-1].Blank {
+			n--
+		}
+		if n == len(it.Children) {
+			continue
+		}
+		trailing := it.Children[n:]
+		items = slices.Insert(items, i+1, trailing...)
+		i += len(trailing)
+		it.Children = slices.Clip(it.Children[:n])
+		if n == 0 {
+			it.Children = nil
+		}
+		moved = true
+	}
+	return items, moved
+}

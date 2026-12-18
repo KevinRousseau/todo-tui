@@ -221,3 +221,53 @@ func TestOutlineCloneIsIndependent(t *testing.T) {
 		t.Errorf("original changed to %q", got)
 	}
 }
+
+func TestTidyBlanksPutsBlankLinesWhereParseDoes(t *testing.T) {
+	tests := []struct {
+		name      string
+		in        string
+		build     func(o *Outline)
+		wantBlank Path
+	}{
+		{"after the last child", "- [ ] a\n  - [ ] b\n",
+			func(o *Outline) { o.InsertBelow(Path{0, 0}, &Item{Blank: true}) }, Path{1}},
+		{"after the last grandchild", "- [ ] a\n  - [ ] b\n    - [ ] c\n- [ ] d\n",
+			func(o *Outline) { o.InsertBelow(Path{0, 0, 0}, &Item{Blank: true}) }, Path{1}},
+		{"up to the level of the item below", "- [ ] a\n  - [ ] b\n    - [ ] c\n  - [ ] d\n",
+			func(o *Outline) { o.InsertBelow(Path{0, 0, 0}, &Item{Blank: true}) }, Path{0, 1}},
+		{"between children it stays", "- [ ] a\n  - [ ] b\n  - [ ] c\n",
+			func(o *Outline) { o.InsertBelow(Path{0, 0}, &Item{Blank: true}) }, Path{0, 1}},
+		{"only blank children left", "- [ ] a\n  - [ ] b\n",
+			func(o *Outline) { o.InsertAbove(Path{0, 0}, &Item{Blank: true}); o.Cut(Path{0, 1}) }, Path{1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			o := Parse(tt.in)
+			tt.build(o)
+			before := Format(o)
+
+			o.TidyBlanks()
+
+			if got := Format(o); got != before {
+				t.Errorf("screen order changed:\n%s\nwant\n%s", got, before)
+			}
+			if it := o.At(tt.wantBlank); it == nil || !it.Blank {
+				t.Errorf("no blank line at %v", tt.wantBlank)
+			}
+			if fresh := Parse(Format(o)); !reflect.DeepEqual(o, fresh) {
+				t.Error("structure differs from reading the file back")
+			}
+		})
+	}
+}
+
+func TestTidyBlanksReportsChange(t *testing.T) {
+	o := Parse("- [ ] a\n  - [ ] b\n\n  - [ ] c\n")
+	if o.TidyBlanks() {
+		t.Error("TidyBlanks on a parsed list reported a change")
+	}
+	o.InsertBelow(Path{0, 2}, &Item{Blank: true})
+	if !o.TidyBlanks() {
+		t.Error("TidyBlanks after a blank line at the end of a group reported no change")
+	}
+}
