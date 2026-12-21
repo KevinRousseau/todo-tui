@@ -31,10 +31,10 @@
          │ Insert mode                           │|
          │   Esc     save, back to normal mode   │|
          │   Enter   save and add an item below  │|
+         │   Tab     indent a new item           │|
+         │   ⇧Tab    outdent a new item          │|
          │   ←       cursor left                 │|
          │   →       cursor right                │|
          │   ^A      start of text               │|
-         │   ^E      end of text                 │|
-         │   ⌫       delete character            │|
          └─ j/k scroll ──────────────────────────┘|
 HELP — any key closes                                       |

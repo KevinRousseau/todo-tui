@@ -58,6 +58,8 @@ var normalMode = []binding{
 var insertMode = []binding{
 	{keys: []term.Key{{Kind: term.KeyEsc}}, label: "Esc", help: "save, back to normal mode", group: groupInsert, action: commitInsert},
 	{keys: []term.Key{{Kind: term.KeyEnter}}, label: "Enter", help: "save and add an item below", group: groupInsert, action: commitAndContinue},
+	{keys: []term.Key{{Kind: term.KeyTab}}, label: "Tab", help: "indent a new item", group: groupInsert, action: indentNew},
+	{keys: []term.Key{{Kind: term.KeyBacktab}}, label: "⇧Tab", help: "outdent a new item", group: groupInsert, action: outdentNew},
 	{keys: []term.Key{{Kind: term.KeyLeft}}, label: "←", help: "cursor left", group: groupInsert, action: editing((*lineEdit).left)},
 	{keys: []term.Key{{Kind: term.KeyRight}}, label: "→", help: "cursor right", group: groupInsert, action: editing((*lineEdit).right)},
 	{keys: []term.Key{term.Ctrl('a')}, label: "^A", help: "start of text", group: groupInsert, action: editing((*lineEdit).home)},

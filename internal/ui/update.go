@@ -220,6 +220,18 @@ func (s *State) startNew(above bool) []Effect {
 	return nil
 }
 
+// moveNew indents or outdents the new item being typed. It is only saved
+// together with its text, so nothing is written yet.
+func (s *State) moveNew(op func(outline.Path) (outline.Path, bool)) []Effect {
+	if s.editNew {
+		s.Cursor, _ = op(s.Cursor)
+	}
+	return nil
+}
+
+func indentNew(s *State) []Effect  { return s.moveNew(s.Outline.Indent) }
+func outdentNew(s *State) []Effect { return s.moveNew(s.Outline.Outdent) }
+
 func newBelow(s *State) []Effect { return s.startNew(false) }
 func newAbove(s *State) []Effect { return s.startNew(true) }
 
@@ -240,6 +252,7 @@ func commitInsert(s *State) []Effect {
 		return nil
 	case isNew && text == "" && len(it.Children) == 0:
 		s.Outline.Cut(s.Cursor)
+		s.Outline.TidyBlanks()
 		s.Cursor = s.editAnchor
 		return nil
 	case !isNew && it.Text == text:

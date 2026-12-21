@@ -105,6 +105,7 @@ Press `?` in the app to see all keys and the file in use.
 |---|---|
 | `Esc` | save and go back to normal mode |
 | `Enter` | save and start a new item below; press it on an empty item to stop |
+| `Tab` / `Shift-Tab` | indent / outdent a new item while you type it |
 | `←` `→` | move the cursor |
 | `Ctrl-A` / `Ctrl-E` | start / end of the text |
 | `Backspace` | delete a character |

@@ -82,3 +82,25 @@ func TestResolveConflictFindsEditedItemThatMoved(t *testing.T) {
 
 	checkOutline(t, s, "- [ ] b!\n- [ ] a\n")
 }
+
+func TestResolveConflictKeepsLevelOfNewItemMovedWithTab(t *testing.T) {
+	tests := []struct {
+		name, before string
+		keys         []term.Key
+		fresh, want  string
+	}{
+		{"indented", "- [ ] a\n", append(append(typed("o"), tab), append(typed("new"), esc)...),
+			"- [ ] a\n- [ ] external\n", "- [ ] a\n  - [ ] new\n- [ ] external\n"},
+		{"outdented", "- [ ] a\n  - [ ] b\n", append(append(typed("jo"), backtab), append(typed("new"), esc)...),
+			"- [ ] a\n  - [ ] b\n- [ ] external\n", "- [ ] a\n  - [ ] b\n- [ ] new\n- [ ] external\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _ := press(newState(tt.before, 40, 10), tt.keys...)
+
+			s, _ = s.ResolveConflict(outline.Parse(tt.fresh))
+
+			checkOutline(t, s, tt.want)
+		})
+	}
+}

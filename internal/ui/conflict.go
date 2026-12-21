@@ -58,14 +58,29 @@ func (s *State) reapply(c *commitInfo) outline.Path {
 	case c.anchor != nil:
 		if p := find(o, c.anchor, c.anchorText, c.anchorBlank); p != nil {
 			if c.above {
-				return o.InsertAbove(p, &outline.Item{Text: c.text})
+				p = o.InsertAbove(p, &outline.Item{Text: c.text})
+			} else {
+				p = o.InsertBelow(p, &outline.Item{Text: c.text})
 			}
-			return o.InsertBelow(p, &outline.Item{Text: c.text})
+			return toLevel(o, p, len(c.path))
 		}
 	}
 	o.Items = append(o.Items, &outline.Item{Text: c.text})
 	s.Message = movedMessage
 	return outline.Path{len(o.Items) - 1}
+}
+
+// toLevel indents or outdents the item at p until it is at depth level, as far
+// as the list allows, and returns its path.
+func toLevel(o *outline.Outline, p outline.Path, level int) outline.Path {
+	for moved := true; moved && len(p) != level; {
+		if len(p) < level {
+			p, moved = o.Indent(p)
+		} else {
+			p, moved = o.Outdent(p)
+		}
+	}
+	return p
 }
 
 // find looks for the item with text, or for a blank line if blank is set:

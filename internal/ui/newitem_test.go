@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/KevinRousseau/todo-tui/internal/outline"
@@ -105,4 +106,87 @@ func TestLongLineScrollsHorizontallyInInsertMode(t *testing.T) {
 	if cur.Col != 4 {
 		t.Errorf("cursor col after ^A = %d, want 4", cur.Col)
 	}
+}
+
+func TestTabMovesNewItemInInsertMode(t *testing.T) {
+	tests := []struct {
+		name, in string
+		keys     []term.Key
+		want     string
+		wantCur  outline.Path
+	}{
+		{"Tab nests it under the item above", "- [ ] a\n",
+			slices.Concat(typed("o"), []term.Key{tab}, typed("n"), []term.Key{esc}), "- [ ] a\n  - [ ] n\n", outline.Path{0, 0}},
+		{"Shift-Tab moves it out of the group", "- [ ] a\n  - [ ] b\n",
+			slices.Concat(typed("jo"), []term.Key{backtab}, typed("n"), []term.Key{esc}), "- [ ] a\n  - [ ] b\n- [ ] n\n", outline.Path{1}},
+		{"typed text and cursor stay", "- [ ] a\n",
+			slices.Concat(typed("oac"), []term.Key{left, tab}, typed("b"), []term.Key{esc}), "- [ ] a\n  - [ ] abc\n", outline.Path{0, 0}},
+		{"Tab without an item above does nothing", "- [ ] a\n  - [ ] b\n",
+			slices.Concat(typed("o"), []term.Key{tab}, typed("n"), []term.Key{esc}), "- [ ] a\n  - [ ] n\n  - [ ] b\n", outline.Path{0, 0}},
+		{"Shift-Tab at the top level does nothing", "- [ ] a\n",
+			slices.Concat(typed("o"), []term.Key{backtab}, typed("n"), []term.Key{esc}), "- [ ] a\n- [ ] n\n", outline.Path{1}},
+		{"Enter continues at the new level", "- [ ] a\n",
+			slices.Concat(typed("o"), []term.Key{tab}, typed("x"), []term.Key{enter}, typed("y"), []term.Key{esc}), "- [ ] a\n  - [ ] x\n  - [ ] y\n", outline.Path{0, 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, eff := press(newState(tt.in, 40, 10), tt.keys...)
+
+			checkOutline(t, s, tt.want)
+			checkCursor(t, s, tt.wantCur)
+			if s.Mode != Normal || !hasEffect(eff, Write) {
+				t.Errorf("mode %v, effects %v; want Normal and Write", s.Mode, eff)
+			}
+		})
+	}
+}
+
+func TestTabOnNewItemWritesNothingUntilItIsSaved(t *testing.T) {
+	s, eff := press(newState("- [ ] a\n", 40, 10), slices.Concat(typed("o"), []term.Key{tab}, typed("n"))...)
+
+	if hasEffect(eff, Write) {
+		t.Errorf("effects %v, want no Write while the new item is being typed", eff)
+	}
+	if got := outline.Format(s.Persisted()); got != "- [ ] a\n" {
+		t.Errorf("Persisted = %q, want %q", got, "- [ ] a\n")
+	}
+}
+
+func TestTabOnExistingItemInInsertModeDoesNothing(t *testing.T) {
+	s, eff := press(newState("- [ ] a\n- [ ] b\n", 40, 10), slices.Concat(typed("jA"), []term.Key{tab, esc})...)
+
+	checkOutline(t, s, "- [ ] a\n- [ ] b\n")
+	if hasEffect(eff, Write) {
+		t.Errorf("effects %v, want no Write", eff)
+	}
+}
+
+func TestEscOnEmptyNewItemAfterTabRestoresList(t *testing.T) {
+	tests := []struct {
+		name, in string
+		keys     []term.Key
+		wantCur  outline.Path
+	}{
+		{"after Tab", "- [ ] a\n- [ ] b\n", slices.Concat(typed("o"), []term.Key{tab, esc}), outline.Path{0}},
+		{"after Shift-Tab", "- [ ] a\n  - [ ] b\n- [ ] c\n", slices.Concat(typed("jo"), []term.Key{backtab, esc}), outline.Path{0, 0}},
+		{"after Tab below a blank line", "- [ ] a\n\n- [ ] c\n", slices.Concat(typed("jo"), []term.Key{tab, esc}), outline.Path{1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, eff := press(newState(tt.in, 40, 10), tt.keys...)
+
+			checkOutline(t, s, tt.in)
+			checkCursor(t, s, tt.wantCur)
+			if hasEffect(eff, Write) {
+				t.Errorf("effects %v, want no Write", eff)
+			}
+		})
+	}
+}
+
+func TestUndoRemovesNewItemMovedWithTabInOneStep(t *testing.T) {
+	s, _ := press(newState("- [ ] a\n", 40, 10), slices.Concat(typed("o"), []term.Key{tab}, typed("n"), []term.Key{esc}, typed("u"))...)
+
+	checkOutline(t, s, "- [ ] a\n")
+	checkCursor(t, s, outline.Path{0})
 }
