@@ -47,6 +47,17 @@ make install            # installs to ~/.local/bin/todo
 make install PREFIX=/usr/local
 ```
 
+### Updates
+
+When a newer release is out, the status line says so, for example
+`v0.2.0 available`. `todo` asks the Go module proxy (proxy.golang.org) in the
+background, at most once a day, and only in a release build: a build from a
+commit between two releases never asks. Set `TODO_NO_UPDATE_CHECK=1` to turn
+it off.
+
+To update, run the `go install` command above again, or `git pull` and
+`make install` in your clone. `todo version` prints the version you have.
+
 ## Usage
 
 ```

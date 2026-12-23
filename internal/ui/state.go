@@ -32,6 +32,7 @@ type State struct {
 	Mode    Mode
 	Message string // status line message, until the next key
 	File    string // the file of the list as shown to the user, empty if unknown
+	Release string // a newer release of todo, empty if there is none
 
 	edit            lineEdit      // the text in insert mode
 	editNew         bool          // the item in insert mode was just created

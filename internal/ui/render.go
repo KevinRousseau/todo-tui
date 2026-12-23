@@ -94,31 +94,49 @@ func (s State) renderBlank(isCursor bool) []term.Span {
 }
 
 func (s State) statusLine() []term.Span {
-	left, right := "NORMAL", "? help"
+	left := "NORMAL"
 	switch {
 	case s.help:
-		left, right = "HELP — any key closes", ""
+		left = "HELP — any key closes"
 	case s.Mode == Insert:
 		left = "INSERT"
 	}
 	if s.Message != "" {
 		left = s.Message
 	}
-	if s.showFile && s.File != "" && !s.help {
-		// The file comes before the help hint; when they do not both fit, the
-		// hint goes first, then the file is shortened in the middle.
-		room := s.width - utf8.RuneCountInString(left) - 1
-		if both := s.File + "  " + right; utf8.RuneCountInString(both) <= room {
-			right = both
-		} else {
-			right = fitMiddle(s.File, room)
-		}
-	}
+	right, fits := s.statusRight(s.width - utf8.RuneCountInString(left) - 1)
 	gap := s.width - utf8.RuneCountInString(left) - utf8.RuneCountInString(right)
-	if gap < 1 {
+	if !fits || gap < 1 {
 		return []term.Span{{Text: fit(left, s.width)}}
 	}
 	return nonEmpty([]term.Span{{Text: left + strings.Repeat(" ", gap)}, {Text: right, Style: term.Dim}})
+}
+
+// statusRight returns the right side of the status line: the file, a newer
+// release and the help hint, in that order. When they do not all fit in room,
+// they are dropped from the end, and a file that does not fit on its own is
+// shortened in the middle. It reports false when nothing fits.
+func (s State) statusRight(room int) (string, bool) {
+	if s.help {
+		return "", true
+	}
+	var parts []string
+	if s.showFile && s.File != "" {
+		parts = append(parts, s.File)
+	}
+	if s.Release != "" {
+		parts = append(parts, s.Release+" available")
+	}
+	parts = append(parts, "? help")
+	for n := len(parts); n > 0; n-- {
+		if right := strings.Join(parts[:n], "  "); utf8.RuneCountInString(right) <= room {
+			return right, true
+		}
+	}
+	if s.showFile && s.File != "" {
+		return fitMiddle(s.File, room), true
+	}
+	return "", false
 }
 
 // fit truncates text to width columns, with … as the last character.

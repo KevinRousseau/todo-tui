@@ -14,15 +14,17 @@ import (
 	"github.com/KevinRousseau/todo-tui/internal/store"
 	"github.com/KevinRousseau/todo-tui/internal/term"
 	"github.com/KevinRousseau/todo-tui/internal/ui"
+	"github.com/KevinRousseau/todo-tui/internal/update"
 	"github.com/KevinRousseau/todo-tui/internal/watch"
 )
 
 // app connects the terminal, the store, the watcher and the UI state.
 type app struct {
-	t       *term.Terminal
-	store   *store.Store
-	watcher *watch.Watcher
-	state   ui.State
+	t        *term.Terminal
+	store    *store.Store
+	watcher  *watch.Watcher
+	releases <-chan string
+	state    ui.State
 
 	reloadPending bool // a change came in during insert mode
 }
@@ -68,8 +70,23 @@ func runTUI(path string, stderr io.Writer) int {
 	defer watcher.Close()
 	state := ui.New(o, w, h)
 	state.File = displayPath(path)
-	a := &app{t: t, store: st, watcher: watcher, state: state}
+	a := &app{t: t, store: st, watcher: watcher, releases: watchReleases(), state: state}
 	return a.loop()
+}
+
+// watchReleases looks for a newer release in the background, unless
+// TODO_NO_UPDATE_CHECK is set.
+func watchReleases() <-chan string {
+	found := make(chan string, 1)
+	if os.Getenv("TODO_NO_UPDATE_CHECK") != "" {
+		return found
+	}
+	checker, err := update.New()
+	if err != nil {
+		return found
+	}
+	go checker.Watch(version(), found)
+	return found
 }
 
 func (a *app) loop() int {
@@ -113,6 +130,8 @@ func (a *app) loop() int {
 			}
 		case <-a.watcher.Events:
 			a.fileChanged()
+		case release := <-a.releases:
+			a.state.Release = release
 		case sig := <-signals:
 			if sig != syscall.SIGWINCH {
 				return 1
