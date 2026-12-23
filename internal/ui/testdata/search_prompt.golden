@@ -1,0 +1,7 @@
+[ ] Buy {inv:milk}|
+  [ ] oat {inv:milk}|
+  {dim,strike:[x] }{dim,strike,inv:Milk}{dim,strike: for mom}|
+[ ] bread|
+[ ] {inv:MILK} run|
+|
+/milk                      {dim:2/4}|

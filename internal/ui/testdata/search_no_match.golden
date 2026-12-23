@@ -1,0 +1,7 @@
+[ ] Buy milk|
+  [ ] oat milk|
+  {dim,strike:[x] Milk for mom}|
+[ ] bread|
+[ ] MILK run|
+|
+/xyz                  {dim:no match}|

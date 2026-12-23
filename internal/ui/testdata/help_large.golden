@@ -7,6 +7,10 @@
          │   k ↑     previous line               │|
          │   g       first item                  │|
          │   G       last item                   │|
+         │   /       search                      │|
+         │   n       next match                  │|
+         │   N       previous match              │|
+         │   Esc     clear the search            │|
          │                                       │|
          │ Edit                                  │|
          │   o       new item below              │|
@@ -32,9 +36,5 @@
          │   Esc     save, back to normal mode   │|
          │   Enter   save and add an item below  │|
          │   Tab     indent a new item           │|
-         │   ⇧Tab    outdent a new item          │|
-         │   ←       cursor left                 │|
-         │   →       cursor right                │|
-         │   ^A      start of text               │|
          └─ j/k scroll ──────────────────────────┘|
 HELP — any key closes                                       |

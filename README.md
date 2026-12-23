@@ -96,6 +96,9 @@ Press `?` in the app to see all keys and the file in use.
 |---|---|
 | `j` `↓` / `k` `↑` | next / previous line |
 | `g` / `G` | first / last item |
+| `/` | search |
+| `n` / `N` | next / previous match |
+| `Esc` | clear the search |
 | `o` | new item below (as the first child if the item has children) |
 | `O` | new item above |
 | `b` / `B` | blank line below / above, for some space between items |

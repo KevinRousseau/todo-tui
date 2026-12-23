@@ -19,8 +19,12 @@ func Render(s State) ([][]term.Span, term.Cursor) {
 	lines := s.Outline.Lines()
 	cur := s.row(lines)
 	var cursor term.Cursor
+	m := newMatcher(s.highlight())
 	for r := range s.listRows() {
 		i := s.top + r
+		// The search prompt hides the cursor bar: there the reverse video
+		// belongs to the matches alone. The bar is back when it closes.
+		bar := i == cur && s.Mode != Search
 		switch {
 		case len(lines) == 0 && r == 0:
 			rows = append(rows, []term.Span{{Text: fit(emptyHint, s.width), Style: term.Dim}})
@@ -31,13 +35,18 @@ func Render(s State) ([][]term.Span, term.Cursor) {
 			cursor = term.Cursor{Visible: true, Row: r, Col: col}
 			rows = append(rows, row)
 		case lines[i].Item.Blank:
-			rows = append(rows, s.renderBlank(i == cur))
+			rows = append(rows, s.renderBlank(bar))
 		default:
-			rows = append(rows, s.renderLine(lines[i].Level, lines[i].Item.Done, lines[i].Item.Text, i == cur))
+			rows = append(rows, s.renderLine(lines[i].Level, lines[i].Item.Done, lines[i].Item.Text, bar, m))
 		}
 	}
 	if s.help {
 		s.renderHelp(rows)
+	}
+	if s.Mode == Search {
+		row, col := s.searchLine(lines)
+		cursor = term.Cursor{Visible: true, Row: len(rows), Col: col}
+		return append(rows, row), cursor
 	}
 	rows = append(rows, s.statusLine())
 	return rows, cursor
@@ -65,9 +74,12 @@ func checkbox(done bool) string {
 	return "[ ] "
 }
 
-func (s State) renderLine(level int, done bool, text string, isCursor bool) []term.Span {
+// renderLine shows an item, with the matches of m in its text in reverse
+// video. The cursor bar is reverse video as a whole and shows no matches.
+func (s State) renderLine(level int, done bool, text string, isCursor bool, m matcher) []term.Span {
 	indent := strings.Repeat("  ", level)
-	full := []rune(fit(indent+checkbox(done)+text, s.width))
+	line := indent + checkbox(done) + text
+	full := []rune(fit(line, s.width))
 	n := min(utf8.RuneCountInString(indent), len(full))
 	var base term.Style
 	if isCursor {
@@ -78,6 +90,21 @@ func (s State) renderLine(level int, done bool, text string, isCursor bool) []te
 		body |= term.Dim | term.Strike
 	}
 	spans := []term.Span{{Text: string(full[:n]), Style: base}, {Text: string(full[n:]), Style: body}}
+	if !isCursor && m.find([]rune(text), 0) >= 0 {
+		styles := make([]term.Style, len(full))
+		for c := range styles {
+			styles[c] = body
+			if c < n {
+				styles[c] = base
+			}
+		}
+		limit := len(full)
+		if utf8.RuneCountInString(line) > len(full) {
+			limit-- // the … of a cut off item is not part of a match
+		}
+		m.mark(styles, text, prefixWidth(level), limit)
+		spans = styled(full, styles)
+	}
 	if pad := s.width - len(full); isCursor && pad > 0 {
 		spans = append(spans, term.Span{Text: strings.Repeat(" ", pad), Style: base})
 	}
@@ -164,6 +191,22 @@ func fitMiddle(text string, width int) string {
 	tail := width - 1 - head
 	return string(r[:head]) + "…" + string(r[len(r)-tail:])
 }
+
+// styled turns text with a style per column into spans.
+func styled(text []rune, styles []term.Style) []term.Span {
+	var spans []term.Span
+	for from := 0; from < len(text); {
+		to := from + 1
+		for to < len(text) && styles[to] == styles[from] {
+			to++
+		}
+		spans = append(spans, term.Span{Text: string(text[from:to]), Style: styles[from]})
+		from = to
+	}
+	return spans
+}
+
+func spaces(n int) string { return strings.Repeat(" ", n) }
 
 func nonEmpty(spans []term.Span) []term.Span {
 	out := spans[:0]
