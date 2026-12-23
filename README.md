@@ -53,6 +53,7 @@ make install PREFIX=/usr/local
 todo               open the list
 todo add <text>    add an item at the bottom
 todo path          print where the list is stored
+todo version       print the version
 todo help          show help
 ```
 

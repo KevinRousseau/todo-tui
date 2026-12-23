@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/KevinRousseau/todo-tui/internal/store"
@@ -17,6 +18,7 @@ Usage:
   todo               open the list
   todo add <text>    add an item at the bottom
   todo path          print where the list is stored
+  todo version       print the version
   todo help          show this help
 
 The file is $TODO_FILE, or ~/todo.md if that is not set.
@@ -49,6 +51,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "path":
 		fmt.Fprintln(stdout, todoPath())
 		return 0
+	case "version", "-v", "--version":
+		fmt.Fprintln(stdout, "todo", version())
+		return 0
 	default:
 		fmt.Fprint(stderr, usage)
 		return 2
@@ -69,4 +74,14 @@ func todoPath() string {
 		home = "."
 	}
 	return filepath.Join(home, "todo.md")
+}
+
+// version returns the version Go stamped into the build: a release tag such
+// as v0.2.0, a pseudo-version for a build between releases, or (devel).
+func version() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok || info.Main.Version == "" {
+		return "(devel)"
+	}
+	return info.Main.Version
 }

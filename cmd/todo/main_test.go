@@ -105,9 +105,23 @@ func TestPathMakesARelativeTodoFileAbsolute(t *testing.T) {
 	}
 }
 
-func TestUsageMentionsPath(t *testing.T) {
-	if !strings.Contains(usage, "todo path") {
-		t.Errorf("usage does not mention todo path:\n%s", usage)
+func TestVersionPrintsTheVersionAndExitsZero(t *testing.T) {
+	for _, arg := range []string{"version", "-v", "--version"} {
+		var stdout, stderr bytes.Buffer
+
+		code := run([]string{arg}, &stdout, &stderr)
+
+		if want := "todo " + version() + "\n"; code != 0 || stdout.String() != want || stderr.Len() != 0 {
+			t.Errorf("run(%q) = %d, stdout %q, stderr %q; want 0 and %q", arg, code, stdout.String(), stderr.String(), want)
+		}
+	}
+}
+
+func TestUsageMentionsEveryCommand(t *testing.T) {
+	for _, command := range []string{"todo path", "todo version"} {
+		if !strings.Contains(usage, command) {
+			t.Errorf("usage does not mention %s:\n%s", command, usage)
+		}
 	}
 }
 
