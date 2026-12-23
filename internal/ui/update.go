@@ -17,6 +17,8 @@ func Update(s State, k term.Key) (State, []Effect) {
 		s.updateHelp(k)
 	case s.Mode == Insert:
 		eff = s.updateInsert(k)
+	case s.Mode == Search:
+		eff = s.updateSearch(k)
 	case s.pendingCut:
 		// After d only a second d counts; any other key cancels.
 		s.pendingCut = false

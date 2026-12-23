@@ -7,6 +7,6 @@
 │   k ↑     previous line              │|
 │   g       first item                 │|
 │   G       last item                  │|
-│                                      │|
+│   /       search                     │|
 └─ j/k scroll ─────────────────────────┘|
 HELP — any key closes                   |

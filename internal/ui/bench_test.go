@@ -43,3 +43,35 @@ func BenchmarkUpdate1000Toggle(b *testing.B) {
 		s, _ = Update(s, term.Rune(' '))
 	}
 }
+
+// One keystroke in the search prompt: type a character and delete it again.
+func BenchmarkUpdate1000SearchKey(b *testing.B) {
+	s := bigState()
+	for _, k := range typed("/item 99") {
+		s, _ = Update(s, k)
+	}
+	for b.Loop() {
+		s, _ = Update(s, term.Rune('9'))
+		s, _ = Update(s, term.Key{Kind: term.KeyBackspace})
+	}
+}
+
+func BenchmarkRender1000Search(b *testing.B) {
+	s := bigState()
+	for _, k := range typed("/item") {
+		s, _ = Update(s, k)
+	}
+	for b.Loop() {
+		Render(s)
+	}
+}
+
+func BenchmarkUpdate1000SearchNext(b *testing.B) {
+	s := bigState()
+	for _, k := range append(typed("/item 9"), term.Key{Kind: term.KeyEnter}) {
+		s, _ = Update(s, k)
+	}
+	for b.Loop() {
+		s, _ = Update(s, term.Rune('n'))
+	}
+}

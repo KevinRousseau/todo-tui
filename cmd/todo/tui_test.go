@@ -99,6 +99,29 @@ func TestExternalChangeWhileTypingIsLoadedAfterEsc(t *testing.T) {
 	}
 }
 
+func TestExternalChangeWhileSearchingIsLoadedAfterThePrompt(t *testing.T) {
+	a, path := newTestApp(t, "- [ ] a\n- [ ] b\n")
+	a.pressKey(term.Rune('/'))
+	a.pressKey(term.Rune('b'))
+	external := "- [ ] a\n- [ ] b\n- [ ] external\n"
+	if err := os.WriteFile(path, []byte(external), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	a.fileChanged()
+	if got := outline.Format(a.state.Outline); got != "- [ ] a\n- [ ] b\n" || a.state.Mode != ui.Search {
+		t.Fatalf("search was interrupted: mode %v, outline %q", a.state.Mode, got)
+	}
+	a.pressKey(term.Key{Kind: term.KeyEnter})
+
+	if got := outline.Format(a.state.Outline); got != external {
+		t.Errorf("state = %q, want reloaded %q", got, external)
+	}
+	if got := a.state.Outline.At(a.state.Cursor).Text; got != "b" {
+		t.Errorf("cursor on %q, want the match b", got)
+	}
+}
+
 func TestTypedTextIsNeverLostOnConflict(t *testing.T) {
 	a, path := newTestApp(t, "- [ ] a\n")
 	a.pressKey(term.Rune('A'))

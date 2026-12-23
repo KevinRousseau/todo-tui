@@ -15,6 +15,7 @@ type Mode int
 const (
 	Normal Mode = iota
 	Insert
+	Search // typing in the search prompt
 )
 
 // Effect is something the caller must do after an Update.
@@ -51,6 +52,10 @@ type State struct {
 	pendingCut      bool          // the first d of dd was pressed
 	register        *outline.Item // the item cut last
 	top             int           // first visible row
+	search          lineEdit      // the text in the search prompt
+	searchOrigin    outline.Path  // where the cursor was when the prompt opened
+	searchTop       int           // the first visible row at that moment
+	query           string        // the active search, empty if there is none
 	width, height   int
 }
 

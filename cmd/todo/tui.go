@@ -168,10 +168,10 @@ func (a *app) apply(effects []ui.Effect) (quit bool) {
 	return false
 }
 
-// fileChanged handles a watcher event. While typing, the reload waits until
-// insert mode ends.
+// fileChanged handles a watcher event. While typing, in an item or in the
+// search prompt, the reload waits until normal mode is back.
 func (a *app) fileChanged() {
-	if a.state.Mode == ui.Insert {
+	if a.state.Mode != ui.Normal {
 		a.reloadPending = true
 		return
 	}

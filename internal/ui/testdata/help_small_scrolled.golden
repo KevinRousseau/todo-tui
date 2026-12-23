@@ -4,9 +4,9 @@
 │   k ↑     previous line              │|
 │   g       first item                 │|
 │   G       last item                  │|
-│                                      │|
-│ Edit                                 │|
-│   o       new item below             │|
-│   O       new item above             │|
+│   /       search                     │|
+│   n       next match                 │|
+│   N       previous match             │|
+│   Esc     clear the search           │|
 └─ j/k scroll ─────────────────────────┘|
 HELP — any key closes                   |
